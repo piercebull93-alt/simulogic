@@ -28,9 +28,14 @@
         <button id="menu-reset-default">Muat Contoh Rangkaian Awal</button>
         <button id="menu-clear-wires">Hapus Semua Kabel</button>
         <button id="menu-clear-all">Bersihkan Kanvas</button>
-        <button id="menu-save-json">Simpan Skema (JSON)</button>
-        <button id="menu-load-json">Muat Skema (JSON)</button>
+        <input id="scheme-title-input" type="text" placeholder="Judul skema (misal: DOL Starter)" style="width:100%;padding:8px;margin-bottom:6px;border-radius:6px;border:1px solid #33423b;background:#141c19;color:#e6ece9;box-sizing:border-box;" />
+        <button id="menu-save-json">Simpan Skema (Lokal &amp; JSON)</button>
+        <button id="menu-load-json">Muat File JSON</button>
         <input id="file-json-input" type="file" accept=".json,application/json" class="hidden" />
+        <div id="saved-schemes-section" style="margin-top:10px;border-top:1px solid #33423b;padding-top:8px;">
+          <div style="font-size:12px;opacity:0.85;margin-bottom:6px;">Skema Tersimpan di Perangkat:</div>
+          <div id="saved-schemes-list" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;"></div>
+        </div>
       </div>
     </aside>
 

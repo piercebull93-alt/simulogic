@@ -1809,23 +1809,165 @@ const btnResetDef = byId("menu-reset-default");
 const btnClearWires = byId("menu-clear-wires");
 const btnClearAllMenu = byId("menu-clear-all");
 const fileJsonInput = byId("file-json-input");
+const schemeTitleInput = byId("scheme-title-input");
+const savedSchemesList = byId("saved-schemes-list");
+
+const STORAGE_SCHEMES_KEY = "simurelay_saved_schemes_v1";
+
+function getSavedSchemes() {
+  try {
+    const raw = localStorage.getItem(STORAGE_SCHEMES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function setSavedSchemes(list) {
+  try {
+    localStorage.setItem(STORAGE_SCHEMES_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+
+function sanitizeFileName(name) {
+  const clean = String(name || "simurelay-skema")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return clean || "simurelay-skema";
+}
+
+function applyLoadedState(parsed, titleLabel) {
+  if (!parsed || !Array.isArray(parsed.components) || !Array.isArray(parsed.connections)) {
+    setStatus("Format skema tidak valid");
+    return false;
+  }
+  pushHistory();
+  state = JSON.parse(JSON.stringify(parsed));
+  selectComponent(null);
+  if (schemeTitleInput && titleLabel) {
+    schemeTitleInput.value = titleLabel;
+  }
+  if (typeof render === "function") {
+    try { render(); } catch (e) {}
+  }
+  setStatus(`Skema dimuat: ${titleLabel || "Tanpa Judul"}`);
+  return true;
+}
+
+function renderSavedSchemesList() {
+  if (!savedSchemesList) return;
+  const list = getSavedSchemes();
+  savedSchemesList.innerHTML = "";
+  if (list.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.fontSize = "11px";
+    empty.style.opacity = "0.7";
+    empty.textContent = "Belum ada skema tersimpan.";
+    savedSchemesList.appendChild(empty);
+    return;
+  }
+  list.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "4px";
+    row.style.alignItems = "center";
+
+    const loadBtn = document.createElement("button");
+    loadBtn.type = "button";
+    loadBtn.style.flex = "1";
+    loadBtn.style.textAlign = "left";
+    loadBtn.style.overflow = "hidden";
+    loadBtn.style.textOverflow = "ellipsis";
+    loadBtn.style.whiteSpace = "nowrap";
+    loadBtn.textContent = `📂 ${item.title}`;
+    loadBtn.addEventListener("click", () => {
+      if (applyLoadedState(item.data, item.title)) {
+        if (menuPanel) menuPanel.classList.add("hidden");
+      }
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.textContent = "🗑";
+    delBtn.title = "Hapus skema tersimpan";
+    delBtn.style.width = "36px";
+    delBtn.style.padding = "6px 0";
+    delBtn.addEventListener("click", () => {
+      const current = getSavedSchemes();
+      current.splice(index, 1);
+      setSavedSchemes(current);
+      renderSavedSchemesList();
+      setStatus(`Dihapus: ${item.title}`);
+    });
+
+    row.appendChild(loadBtn);
+    row.appendChild(delBtn);
+    savedSchemesList.appendChild(row);
+  });
+}
+
+(function migrateLegacyScheme() {
+  try {
+    const legacy = localStorage.getItem("simurelay_saved_json");
+    if (legacy && getSavedSchemes().length === 0) {
+      const parsed = JSON.parse(legacy);
+      if (Array.isArray(parsed.components) && Array.isArray(parsed.connections)) {
+        setSavedSchemes([{ title: "Skema Tersimpan 1", updatedAt: Date.now(), data: parsed }]);
+      }
+    }
+  } catch (e) {}
+  renderSavedSchemesList();
+})();
+
+if (btnMenu) {
+  btnMenu.addEventListener("click", () => {
+    renderSavedSchemesList();
+  });
+}
 
 if (btnSaveJson) {
   btnSaveJson.addEventListener("click", () => {
-    const rawJson = JSON.stringify(state, null, 2);
+    const existing = getSavedSchemes();
+    const rawTitle = schemeTitleInput ? schemeTitleInput.value.trim() : "";
+    const title = rawTitle || `Skema ${existing.length + 1}`;
+    if (schemeTitleInput && !rawTitle) {
+      schemeTitleInput.value = title;
+    }
+
+    const snapshot = JSON.parse(JSON.stringify(state));
+    const rawJson = JSON.stringify({ title, ...snapshot }, null, 2);
+
     try { localStorage.setItem("simurelay_saved_json", rawJson); } catch (e) {}
-    try {
-      const blob = new Blob([rawJson], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "simurelay-skema.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (e) {}
-    setStatus("Skema disimpan ke lokal & file JSON");
+
+    const idx = existing.findIndex((x) => x.title.toLowerCase() === title.toLowerCase());
+    const entry = { title, updatedAt: Date.now(), data: snapshot };
+    if (idx >= 0) {
+      existing[idx] = entry;
+    } else {
+      existing.unshift(entry);
+    }
+    setSavedSchemes(existing);
+    renderSavedSchemesList();
+
+    const isNativeCapacitor = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (!isNativeCapacitor) {
+      try {
+        const blob = new Blob([rawJson], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${sanitizeFileName(title)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {}
+    }
+
+    setStatus(`Tersimpan: "${title}"`);
     if (menuPanel) menuPanel.classList.add("hidden");
   });
 }
@@ -1842,11 +1984,19 @@ if (fileJsonInput) {
     r.onload = () => {
       try {
         const parsed = JSON.parse(String(r.result || "{}"));
-        if (Array.isArray(parsed.components) && Array.isArray(parsed.connections)) {
-          pushHistory();
-          state = parsed;
-          selectComponent(null);
-          setStatus(`Dimuat: ${f.name}`);
+        const titleFromFile = parsed.title || f.name.replace(/\.json$/i, "");
+        if (applyLoadedState(parsed, titleFromFile)) {
+          const existing = getSavedSchemes();
+          const idx = existing.findIndex((x) => x.title.toLowerCase() === titleFromFile.toLowerCase());
+          const entry = {
+            title: titleFromFile,
+            updatedAt: Date.now(),
+            data: { components: parsed.components, connections: parsed.connections }
+          };
+          if (idx >= 0) existing[idx] = entry;
+          else existing.unshift(entry);
+          setSavedSchemes(existing);
+          renderSavedSchemesList();
         }
       } catch (e) { setStatus("File JSON tidak valid"); }
       if (menuPanel) menuPanel.classList.add("hidden");
