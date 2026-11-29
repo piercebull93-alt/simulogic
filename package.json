@@ -1,0 +1,11 @@
+{
+  "name": "simulogic",
+  "version": "1.0.0",
+  "description": "SIMULOGIC - Electrical Relay & Logic Circuit Simulator",
+  "main": "index.html",
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  }
+}

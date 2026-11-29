@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIMULOGIC</title>
+  <link rel="stylesheet" href="style.css?v=20261123c" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="btn-menu">MENU</button>
+      <button id="btn-library">LIBRARY</button>
+      <button id="btn-play">▶ PLAY</button>
+      <button id="btn-wire">KABEL</button>
+      <button id="btn-undo">UNDO</button>
+      <button id="btn-redo">REDO</button>
+    </header>
+
+    <div id="status-bar" class="status-bar">Siap — ketuk LIBRARY untuk menambah komponen</div>
+
+    <aside id="menu-panel" class="drawer hidden">
+      <div class="drawer-header">
+        <span>MENU SKEMA</span>
+        <button id="close-menu">✕</button>
+      </div>
+      <div class="drawer-body">
+        <button id="menu-reset-default">Muat Contoh Rangkaian Awal</button>
+        <button id="menu-clear-wires">Hapus Semua Kabel</button>
+        <button id="menu-clear-all">Bersihkan Kanvas</button>
+        <button id="menu-save-json">Simpan Skema (JSON)</button>
+        <button id="menu-load-json">Muat Skema (JSON)</button>
+        <input id="file-json-input" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </aside>
+
+    <aside id="library-panel" class="drawer hidden">
+      <div class="drawer-header">
+        <span>LIBRARY KOMPONEN</span>
+        <button id="close-library">✕</button>
+      </div>
+      <div class="library-list">
+        <details class="lib-group" open>
+          <summary>⚡ Sumber &amp; Proteksi</summary>
+          <div class="lib-group-items">
+            <button data-type="SOURCE_L1" data-label="L1">Sumber 1 Phase (L1)</button>
+            <button data-type="SOURCE_3P" data-label="R-S-T">Sumber 3 Phase (R, S, T)</button>
+            <button data-type="SINK_N" data-label="N">Netral (N)</button>
+            <button data-type="MCB_1P" data-label="MCB 1P -F">MCB 1 Phase (1-2)</button>
+            <button data-type="MCB_3P" data-label="MCB 3P -Q">MCB 3 Phase (R S T)</button>
+            <button data-type="NC" data-label="TOR -F" data-pin-top="21" data-pin-bot="22">Thermal Overload TOR NC (21-22)</button>
+            <button data-type="TOR_1P" data-label="TOR 1P -F" data-pin-top="L1" data-pin-bot="T1">TOR 1 Phase (L1-T1)</button>
+            <button data-type="TOR_3P" data-label="TOR 3P -F" data-pin-top="L1/L2/L3" data-pin-bot="T1/T2/T3">TOR 3 Phase (L1-L2-L3)</button>
+          </div>
+        </details>
+
+        <details class="lib-group" open>
+          <summary>🧲 Coil &amp; Timer</summary>
+          <div class="lib-group-items">
+            <button data-type="COIL" data-label="-K">Koil Kontaktor (A1-A2)</button>
+            <button data-type="TIMER_TON" data-label="TON -T" data-delay="3">Timer Coil On-Delay (TON)</button>
+            <button data-type="TIMER_TOFF" data-label="TOFF -T" data-delay="3">Timer Coil Off-Delay (TOFF)</button>
+          </div>
+        </details>
+
+        <details class="lib-group" open>
+          <summary>🔘 Kontak NO/NC &amp; Tombol</summary>
+          <div class="lib-group-items">
+            <button data-type="TIMER_NO" data-label="TIMER NO -T" data-pin-top="57" data-pin-bot="58">Kontak Bantu Timer NO (57-58)</button>
+            <button data-type="TIMER_NC" data-label="TIMER NC -T" data-pin-top="55" data-pin-bot="56">Kontak Bantu Timer NC (55-56)</button>
+            <button data-type="PB_NO" data-label="PB NO -S">Push Button NO (Start)</button>
+            <button data-type="PB_NC" data-label="PB NC -S">Push Button NC (Stop)</button>
+            <button data-type="SELECTOR" data-label="SELECTOR -S">Selector Switch</button>
+            <button data-type="NO" data-label="SENSOR -S" data-pin-top="13" data-pin-bot="14">Switch Sensor NO (13-14)</button>
+            <button data-type="CONTACTOR_3P" data-label="KONTAK 3P -K">Kontak Utama Kontaktor 3P (1-2, 3-4, 5-6)</button>
+            <button data-type="NO" data-label="KONTAK NO -K" data-pin-top="13" data-pin-bot="14">Kontak Bantu Kontaktor NO (13-14)</button>
+            <button data-type="NO" data-label="KONTAK NO -K" data-pin-top="23" data-pin-bot="24">Kontak Bantu Kontaktor NO (23-24)</button>
+            <button data-type="NO" data-label="KONTAK NO -K" data-pin-top="33" data-pin-bot="34">Kontak Bantu Kontaktor NO (33-34)</button>
+            <button data-type="NO" data-label="KONTAK NO -K" data-pin-top="43" data-pin-bot="44">Kontak Bantu Kontaktor NO (43-44)</button>
+            <button data-type="NC" data-label="KONTAK NC -K" data-pin-top="21" data-pin-bot="22">Kontak Bantu Kontaktor NC (21-22)</button>
+            <button data-type="NC" data-label="KONTAK NC -K" data-pin-top="31" data-pin-bot="32">Kontak Bantu Kontaktor NC (31-32)</button>
+            <button data-type="NC" data-label="KONTAK NC -K" data-pin-top="41" data-pin-bot="42">Kontak Bantu Kontaktor NC (41-42)</button>
+          </div>
+        </details>
+
+        <details class="lib-group" open>
+          <summary>⚙️ Motor</summary>
+          <div class="lib-group-items">
+            <button data-type="MOTOR_3P" data-label="MOTOR -M">Motor 3 Phase (M 3~)</button>
+            <button data-type="MOTOR_1P" data-label="MOTOR -M">Motor 1 Phase (M 1~)</button>
+            <button data-type="BELL_1P" data-label="BELL -H">Bel Listrik 1 Phase</button>
+          </div>
+        </details>
+
+        <details class="lib-group" open>
+          <summary>💡 Lampu Indikator</summary>
+          <div class="lib-group-items">
+            <button data-type="LAMP" data-label="LAMPU -H" data-color="#4be07a">Lampu Indikator (Hijau)</button>
+            <button data-type="LAMP" data-label="LAMPU -H" data-color="#ff6b6b">Lampu Indikator (Merah)</button>
+            <button data-type="LAMP" data-label="LAMPU -H" data-color="#ffd166">Lampu Indikator (Kuning)</button>
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <main class="canvas-wrap">
+      <canvas id="sim-canvas"></canvas>
+      <div class="zoom-controls">
+        <button id="btn-zoom-out" title="Perkecil">−</button>
+        <button id="btn-zoom-in" title="Perbesar">+</button>
+      </div>
+    </main>
+
+    <section id="edit-bar" class="edit-bar hidden">
+      <div class="edit-grid">
+        <input id="edit-label-input" type="text" placeholder="Label / Tag (mis. -K1)" />
+        <select id="edit-type-select">
+          <option value="SOURCE_L1">Sumber L1</option>
+          <option value="SOURCE_3P">Sumber 3 Phase</option>
+          <option value="SINK_N">Netral N</option>
+          <option value="MCB_1P">MCB 1 Phase</option>
+          <option value="MCB_3P">MCB 3 Phase</option>
+          <option value="CONTACTOR_3P">Kontak Kontaktor 3P</option>
+          <option value="MOTOR_3P">Motor 3 Phase</option>
+          <option value="PB_NO">Push Button NO</option>
+          <option value="PB_NC">Push Button NC</option>
+          <option value="SELECTOR">Selector Switch</option>
+          <option value="NO">Kontak Bantu NO</option>
+          <option value="NC">Kontak Bantu NC</option>
+          <option value="COIL">Koil Kontaktor</option>
+          <option value="TIMER_TON">Timer TON</option>
+          <option value="TIMER_TOFF">Timer TOFF</option>
+          <option value="TIMER_NO">Kontak Timer NO</option>
+          <option value="TIMER_NC">Kontak Timer NC</option>
+          <option value="LAMP">Lampu Indikator</option>
+        </select>
+        <select id="edit-color-select" class="hidden">
+          <option value="#4be07a">Hijau</option>
+          <option value="#ff6b6b">Merah</option>
+          <option value="#ffd166">Kuning</option>
+          <option value="#58b8ff">Biru</option>
+        </select>
+        <input id="edit-pin-top" type="text" maxlength="4" class="hidden" placeholder="Atas (13)" title="Nomor terminal atas" />
+        <input id="edit-pin-bot" type="text" maxlength="4" class="hidden" placeholder="Bawah (14)" title="Nomor terminal bawah" />
+        <input id="edit-delay-input" type="number" min="0.1" max="120" step="0.1" class="hidden" placeholder="Waktu (detik)" title="waktu timer (detik)" />
+        <button id="btn-save-edit" class="btn-save">Simpan</button>
+        <button id="btn-delete-comp" class="btn-delete">Hapus</button>
+        <button id="btn-delete-wire" class="btn-delete hidden">Hapus Kabel</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="simulator.js?v=20261124-1500"></script>
+</body>
+</html>
